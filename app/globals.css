@@ -92,3 +92,78 @@ body {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
+
+/*
+  움짤(움직이는 그림 설명) — app/motion-scenes.tsx
+  9초 = 3장면 × 3초. 그림과 설명 번호가 같은 박자로 바뀐다.
+  재생 여부는 버튼(data-playing)이 정한다. "움직임 줄이기"를 켠 사람은 멈춘 채로 시작한다.
+*/
+.scene svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.scene[data-playing="false"] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes s-show1 { 0%, 30% { opacity: 1; } 33%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes s-show2 { 0%, 30% { opacity: 0; } 33%, 63% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes s-show3 { 0%, 63% { opacity: 0; } 66%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes s-show12 { 0%, 63% { opacity: 1; } 66%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes s-show23 { 0%, 30% { opacity: 0; } 33%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes s-cap {
+  0%, 31% { background: var(--color-leaf-100); border-color: var(--color-leaf-500); }
+  34%, 100% { background: transparent; border-color: transparent; }
+}
+@keyframes s-open2 { 0%, 30% { transform: scaleX(1); } 38%, 94% { transform: scaleX(0.12); } 100% { transform: scaleX(1); } }
+@keyframes s-open3 { 0%, 63% { transform: scaleX(1); } 70%, 94% { transform: scaleX(0.12); } 100% { transform: scaleX(1); } }
+@keyframes s-out3 {
+  0%, 66% { transform: translateX(0); opacity: 1; }
+  93% { transform: translateX(170px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+@keyframes s-heat { 0%, 33% { transform: scaleY(0.25); } 60%, 94% { transform: scaleY(1); } 100% { transform: scaleY(0.25); } }
+@keyframes s-warm { 0%, 33% { opacity: 0; } 55%, 66% { opacity: 0.28; } 85%, 100% { opacity: 0; } }
+@keyframes s-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+@keyframes s-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(6px, -8px); } }
+@keyframes s-wind { to { stroke-dashoffset: -28; } }
+@keyframes s-blocked {
+  0% { transform: translateY(30px); opacity: 0; }
+  30% { opacity: 1; }
+  60% { transform: translateY(-14px); }
+  70% { transform: translateY(-8px); opacity: 1; }
+  100% { transform: translateY(-8px); opacity: 0; }
+}
+@keyframes s-absorb {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  80% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0.9; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+@keyframes s-ray { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes s-shrink {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.3); opacity: 0; }
+}
+
+.s-show1 { animation: s-show1 9s linear infinite; }
+.s-show2 { animation: s-show2 9s linear infinite; }
+.s-show3 { animation: s-show3 9s linear infinite; }
+.s-show12 { animation: s-show12 9s linear infinite; }
+.s-show23 { animation: s-show23 9s linear infinite; }
+.s-cap { animation: s-cap 9s linear infinite; }
+.s-open2 { animation: s-open2 9s ease-in-out infinite; }
+.s-open3 { animation: s-open3 9s ease-in-out infinite; }
+.s-out3 { animation: s-out3 9s ease-in infinite; }
+.s-heat { animation: s-heat 9s ease-in-out infinite; }
+.s-warm { animation: s-warm 9s ease-in-out infinite; }
+.s-rise { animation: s-rise 3s ease-out infinite; }
+.s-float { animation: s-float 3s ease-in-out infinite; }
+.s-wind { animation: s-wind 1.2s linear infinite; }
+.s-blocked { animation: s-blocked 2s ease-out infinite; }
+.s-absorb { animation: s-absorb 2s ease-in infinite; }
+.s-ray { animation: s-ray 1.5s ease-in-out infinite; }
+.s-shrink { animation: s-shrink 2.5s ease-in infinite; }

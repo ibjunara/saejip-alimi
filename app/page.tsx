@@ -12,7 +12,8 @@ import {
   type SourceId,
 } from "./content";
 import Quiz from "./quiz";
-import { AirFlowStrip, HeroIllustration, SproutSays, WaveDivider } from "./illustrations";
+import { HeroIllustration, SproutSays, WaveDivider } from "./illustrations";
+import { BakeoutScene, NstScene, TheoryScene, VentScene } from "./motion-scenes";
 
 // 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
 const sectionIcons: Record<SectionId, string> = { home: "🏠", theory: "🔍", nst: "🌿", quiz: "🎯", contact: "📞" };
@@ -168,7 +169,7 @@ export default function Home() {
         <Section id="theory" title="새집증후군 이론과 증상">
           {/* 이론 */}
           <SubHeading>{theory.heading}</SubHeading>
-          <AirFlowStrip />
+          <TheoryScene />
           <ul className="mt-4 space-y-3 text-lg leading-8">
             {theory.points.map((p) => (
               <li key={p.text} className="flex gap-3">
@@ -233,6 +234,10 @@ export default function Home() {
 
           {/* 집에서 할 수 있는 일 */}
           <SubHeading>{symptoms.tipsHeading}</SubHeading>
+          <div className="grid gap-x-4 sm:grid-cols-2">
+            <VentScene />
+            <BakeoutScene />
+          </div>
           <ul className="mt-5 space-y-3">
             {symptoms.tips.map((t) => (
               <li key={t.title} className="rounded-2xl bg-leaf-50 p-5">
@@ -271,6 +276,7 @@ export default function Home() {
         <Section id="nst" title="NST공법">
           <SubHeading>{nst.heading}</SubHeading>
           <p className="mt-4 text-lg leading-8">{nst.intro}</p>
+          <NstScene />
 
           {/* 3단계 */}
           <ol className="mt-6 space-y-3">

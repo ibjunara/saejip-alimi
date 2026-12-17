@@ -112,29 +112,3 @@ export function WaveDivider({ from, to }: { from: string; to: string }) {
     </div>
   );
 }
-
-// 이론 칸 그림 요약: 새집 → 물질이 나와요 → 창문 열어 환기
-export function AirFlowStrip() {
-  const steps = [
-    { icon: "🏠", text: "새집 자재에서" },
-    { icon: "💨", text: "물질이 나와요" },
-    { icon: "🪟", text: "창문 열어 환기!" },
-  ];
-  return (
-    <ol className="mt-6 grid grid-cols-3 items-stretch gap-2 sm:gap-4" aria-label="그림으로 보는 새집증후군">
-      {steps.map((s, i) => (
-        <li key={s.text} className="relative flex flex-col items-center rounded-2xl bg-sky-50 px-2 py-4 text-center">
-          <span aria-hidden="true" className="anim-bob text-4xl sm:text-5xl" style={{ animationDelay: `${i * 0.3}s` }}>
-            {s.icon}
-          </span>
-          <span className="mt-2 text-sm font-bold leading-5 sm:text-base">{s.text}</span>
-          {i < steps.length - 1 && (
-            <span aria-hidden="true" className="absolute top-1/2 -right-2 z-10 -translate-y-1/2 text-lg text-leaf-600 sm:-right-3">
-              ▶
-            </span>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
