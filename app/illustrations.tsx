@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 // 직접 그린 그림(SVG) 모음 — 외부 이미지 없이 그려서 저작권 걱정이 없다.
@@ -69,32 +70,16 @@ export function HeroIllustration() {
   );
 }
 
-// 이야기를 들려주는 캐릭터 "새싹이" (장식용 그림)
-export function Sprout({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 80 92" aria-hidden="true" className={className}>
-      {/* 잎 두 장 */}
-      <path d="M40 30 C30 8 10 10 8 18 C18 30 32 32 40 30 Z" fill="#5e9b4c" stroke="#2a562c" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M40 30 C50 6 72 8 74 16 C64 30 48 32 40 30 Z" fill="#9eba79" stroke="#2a562c" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M40 30 V40" stroke="#2a562c" strokeWidth="3" strokeLinecap="round" />
-      {/* 얼굴 */}
-      <circle cx="40" cy="62" r="26" fill="#e0edd8" stroke="#2a562c" strokeWidth="2.5" />
-      <ellipse cx="31" cy="60" rx="3" ry="3.6" fill="#1b3a1d" />
-      <ellipse cx="49" cy="60" rx="3" ry="3.6" fill="#1b3a1d" />
-      <circle cx="32" cy="58.5" r="1" fill="#fff" />
-      <circle cx="50" cy="58.5" r="1" fill="#fff" />
-      <ellipse cx="24" cy="68" rx="4.5" ry="3" fill="#f4a3a3" opacity="0.7" />
-      <ellipse cx="56" cy="68" rx="4.5" ry="3" fill="#f4a3a3" opacity="0.7" />
-      <path d="M34 70 Q40 76 46 70" stroke="#1b3a1d" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-    </svg>
-  );
+// 이야기를 들려주는 회사 캐릭터 (사용자가 준 그림: public/mascot.webp)
+export function Mascot({ className = "", eager = false }: { className?: string; eager?: boolean }) {
+  return <Image src="/mascot.webp" alt="" width={566} height={640} loading={eager ? "eager" : "lazy"} className={className} />;
 }
 
-// 새싹이 말풍선
-export function SproutSays({ children }: { children: ReactNode }) {
+// 캐릭터 말풍선
+export function MascotSays({ children, big = false }: { children: ReactNode; big?: boolean }) {
   return (
     <div className="mt-5 flex items-end gap-3">
-      <Sprout className="anim-bob h-16 w-14 shrink-0" />
+      <Mascot eager={big} className={`anim-bob h-auto shrink-0 ${big ? "w-24 sm:w-28" : "w-16"}`} />
       <p className="relative rounded-3xl rounded-bl-md border-2 border-paper-300 bg-white px-5 py-3 font-story text-lg leading-7 text-leaf-700 shadow-sm">
         {children}
       </p>

@@ -126,22 +126,17 @@ function Cabinet({ x = 24, y = 96 }: { x?: number; y?: number }) {
   );
 }
 
-// 새싹이 얼굴 (기분 좋은 얼굴 ↔ 불편한 얼굴)
-function SproutFace({ x, y, sadCls, happyCls }: { x: number; y: number; sadCls: string; happyCls: string }) {
+// 캐릭터 (사용자가 준 그림). 셋째 장면에서 땀방울과 냄새 물결이 나타나 불편한 모습을 보여 준다.
+function MascotInScene({ x, y, uneasyCls }: { x: number; y: number; uneasyCls: string }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d="M0 -20 C-8 -36 -22 -34 -24 -28 C-16 -20 -6 -19 0 -20 Z" fill="#5e9b4c" stroke="#2a562c" strokeWidth="2" />
-      <path d="M0 -20 C8 -38 24 -36 26 -30 C18 -20 6 -19 0 -20 Z" fill="#9eba79" stroke="#2a562c" strokeWidth="2" />
-      <circle r="18" fill="#e0edd8" stroke="#2a562c" strokeWidth="2.5" />
-      <g className={happyCls}>
-        <circle cx="-6" cy="-2" r="2.2" fill="#1b3a1d" />
-        <circle cx="6" cy="-2" r="2.2" fill="#1b3a1d" />
-        <path d="M-6 6 Q0 11 6 6" stroke="#1b3a1d" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      </g>
-      <g className={sadCls}>
-        <path d="M-9 -3 L-3 -1 M9 -3 L3 -1" stroke="#1b3a1d" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M-6 9 Q0 4 6 9" stroke="#1b3a1d" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <path d="M14 -12 q3 5 0 7 q-3 -2 0 -7 Z" fill="#7cc6e0" />
+    <g>
+      <image href="/mascot.webp" x={x - 28} y={y - 64} width="56" height="64" />
+      <g className={uneasyCls}>
+        <path d={`M${x + 26} ${y - 58} q4 7 0 10 q-4 -3 0 -10 Z`} fill="#7cc6e0" stroke="#3e8fa6" strokeWidth="1" />
+        <g fill="none" stroke="#b5838d" strokeWidth="2.2" strokeLinecap="round">
+          <path className="s-float" d={`M${x - 34} ${y - 50} q-4 -5 0 -10 t0 -10`} />
+          <path className="s-float" d={`M${x - 42} ${y - 40} q-4 -5 0 -10 t0 -10`} style={{ animationDelay: "0.5s" }} />
+        </g>
       </g>
     </g>
   );
@@ -153,7 +148,7 @@ export function TheoryScene() {
   return (
     <MotionScene
       title="움직이는 그림: 새집 공기 속에서는?"
-      label="새집의 벽지, 바닥, 가구에서 눈에 보이지 않는 물질이 공기 속으로 나오고, 새싹이가 불편해하는 움직이는 그림"
+      label="새집의 벽지, 바닥, 가구에서 눈에 보이지 않는 물질이 공기 속으로 나오고, 캐릭터가 불편해하는 움직이는 그림"
       captions={["새로 지은 집이에요. 벽지, 바닥, 가구가 새것이에요.", "눈에 보이지 않는 물질이 공기 속으로 나와요.", "냄새가 나거나 몸이 불편해질 수 있어요."]}
     >
       <Room outside={false} />
@@ -181,7 +176,7 @@ export function TheoryScene() {
           <Particle key={i} x={x} y={y} i={i} />
         ))}
       </g>
-      <SproutFace x={150} y={150} happyCls="s-show12" sadCls="s-show3" />
+      <MascotInScene x={150} y={152} uneasyCls="s-show3" />
     </MotionScene>
   );
 }

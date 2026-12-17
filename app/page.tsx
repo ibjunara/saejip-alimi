@@ -12,7 +12,7 @@ import {
   type SourceId,
 } from "./content";
 import Quiz from "./quiz";
-import { HeroIllustration, SproutSays, WaveDivider } from "./illustrations";
+import { HeroIllustration, MascotSays, WaveDivider } from "./illustrations";
 import { BakeoutScene, NstScene, TheoryScene, VentScene } from "./motion-scenes";
 
 // 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
@@ -21,7 +21,7 @@ const symptomIcons = ["👃", "🤕", "👀"];
 const tipIcons: Record<string, string> = { 환기: "🪟", 공기청정기: "💨", 베이크아웃: "🌡️" };
 const stepIcons = ["🪑", "🗄️", "🧱"];
 
-// 동화책의 장 이름과 새싹이의 한마디 (장식용 안내 문구)
+// 동화책의 장 이름과 캐릭터의 한마디 (장식용 안내 문구)
 const chapters: Partial<Record<SectionId, { label: string; say: string }>> = {
   theory: { label: "제1장", say: "새집 공기에는 어떤 비밀이 있을까? 같이 알아보자!" },
   nst: { label: "제2장", say: "공기를 깨끗하게 돕는 방법도 알아볼까?" },
@@ -51,7 +51,7 @@ function NextButton({ from }: { from: SectionId }) {
   );
 }
 
-// 칸 하나 = 동화책 한 쪽 (종이 카드 + 장 이름 + 새싹이 말풍선 + 쪽 번호)
+// 칸 하나 = 동화책 한 쪽 (종이 카드 + 장 이름 + 캐릭터 말풍선 + 쪽 번호)
 function Section({ id, title, children }: { id: SectionId; title: string; children?: ReactNode }) {
   const chapter = chapters[id];
   const page = sections.findIndex((s) => s.id === id);
@@ -73,7 +73,7 @@ function Section({ id, title, children }: { id: SectionId; title: string; childr
           </span>
           {title}
         </h2>
-        {chapter && <SproutSays>{chapter.say}</SproutSays>}
+        {chapter && <MascotSays>{chapter.say}</MascotSays>}
         {children}
         <NextButton from={id} />
         {/* 쪽 번호 */}
@@ -153,7 +153,7 @@ export default function Home() {
             <h1 className="mt-8 font-story text-4xl text-leaf-700 sm:text-5xl">{hero.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-leaf-900/80">{hero.tagline}</p>
             <div className="mx-auto max-w-sm text-left">
-              <SproutSays>안녕! 나는 새싹이야. 새집 공기 이야기를 들려줄게.</SproutSays>
+              <MascotSays big>안녕! 새집 공기 이야기를 들려줄게.</MascotSays>
             </div>
             <a
               href="#theory"
