@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR } from "next/font/google";
+import { Jua, Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -13,6 +13,14 @@ const notoSansKr = Noto_Sans_KR({
   display: "swap",
 });
 
+// 동화책 느낌 글꼴: Jua (제목·버튼·말풍선에만 쓴다)
+const jua = Jua({
+  variable: "--font-jua",
+  weight: "400",
+  preload: false,
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "새집증후군 알리미 | NST공법",
   description:
@@ -21,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${notoSansKr.variable} h-full antialiased`}>
+    <html lang="ko" className={`${notoSansKr.variable} ${jua.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         {/* Vercel 방문자 통계: 조회수만 센다 (쿠키·개인정보 없음). 배포한 뒤부터 집계된다. */}

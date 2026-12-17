@@ -12,13 +12,21 @@ import {
   type SourceId,
 } from "./content";
 import Quiz from "./quiz";
-import { AirFlowStrip, HeroIllustration } from "./illustrations";
+import { AirFlowStrip, HeroIllustration, SproutSays, WaveDivider } from "./illustrations";
 
 // 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
 const sectionIcons: Record<SectionId, string> = { home: "🏠", theory: "🔍", nst: "🌿", quiz: "🎯", contact: "📞" };
 const symptomIcons = ["👃", "🤕", "👀"];
 const tipIcons: Record<string, string> = { 환기: "🪟", 공기청정기: "💨", 베이크아웃: "🌡️" };
 const stepIcons = ["🪑", "🗄️", "🧱"];
+
+// 동화책의 장 이름과 새싹이의 한마디 (장식용 안내 문구)
+const chapters: Partial<Record<SectionId, { label: string; say: string }>> = {
+  theory: { label: "제1장", say: "새집 공기에는 어떤 비밀이 있을까? 같이 알아보자!" },
+  nst: { label: "제2장", say: "공기를 깨끗하게 돕는 방법도 알아볼까?" },
+  quiz: { label: "제3장", say: "이제 퀴즈로 확인해 보자. 틀려도 괜찮아!" },
+  contact: { label: "마지막 장", say: "더 궁금한 건 전화로 물어봐요!" },
+};
 
 // 한 페이지 구성 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
 // 글은 모두 content.ts에서 가져온다.
@@ -35,39 +43,42 @@ function NextButton({ from }: { from: SectionId }) {
   return (
     <a
       href={`#${next.id}`}
-      className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-leaf-600 px-7 text-lg font-bold text-white shadow-md transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
+      className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-leaf-600 px-7 font-story text-xl text-white shadow-[0_4px_0_#2a562c] transition-transform hover:-translate-y-0.5 hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
     >
-      다음: {next.menu} <span aria-hidden="true">↓</span>
+      다음 장: {next.menu} <span aria-hidden="true">↓</span>
     </a>
   );
 }
 
-function Section({
-  id,
-  title,
-  tone = "white",
-  children,
-}: {
-  id: SectionId;
-  title: string;
-  tone?: "white" | "sky";
-  children?: ReactNode;
-}) {
+// 칸 하나 = 동화책 한 쪽 (종이 카드 + 장 이름 + 새싹이 말풍선 + 쪽 번호)
+function Section({ id, title, children }: { id: SectionId; title: string; children?: ReactNode }) {
+  const chapter = chapters[id];
+  const page = sections.findIndex((s) => s.id === id);
   return (
     <section
       id={id}
       // scroll-mt: 위쪽 고정 메뉴에 제목이 가려지지 않게 여백을 둔다
-      className={`scroll-mt-16 px-5 py-16 sm:py-20 ${tone === "sky" ? "bg-sky-100" : "bg-white"}`}
+      className="scroll-mt-16 px-4 py-8 sm:py-12"
     >
-      <div className="mx-auto w-full max-w-3xl">
-        <h2 className="flex items-center gap-3 text-2xl font-extrabold text-leaf-700 sm:text-3xl">
-          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm ring-1 ring-sky-200">
+      <div className="relative mx-auto w-full max-w-3xl rounded-[2rem] border-2 border-paper-200 bg-paper-50 p-6 shadow-[0_6px_0_#efe3c6] sm:p-10">
+        {chapter && (
+          <p className="inline-block rounded-full bg-leaf-600 px-4 py-1 font-story text-base text-white">
+            {chapter.label}
+          </p>
+        )}
+        <h2 className="mt-3 flex items-center gap-3 font-story text-3xl text-leaf-700 sm:text-4xl">
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm ring-2 ring-paper-200">
             {sectionIcons[id]}
           </span>
           {title}
         </h2>
+        {chapter && <SproutSays>{chapter.say}</SproutSays>}
         {children}
         <NextButton from={id} />
+        {/* 쪽 번호 */}
+        <p aria-hidden="true" className="mt-8 text-center font-story text-base text-paper-300">
+          - {page} -
+        </p>
       </div>
     </section>
   );
@@ -75,7 +86,7 @@ function Section({
 
 // 칸 안의 작은 제목
 function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="mt-10 text-xl font-bold text-leaf-900 sm:text-2xl">{children}</h3>;
+  return <h3 className="mt-10 font-story text-2xl text-leaf-900 sm:text-3xl">{children}</h3>;
 }
 
 // 출처 표시 (새 창으로 열림)
@@ -95,14 +106,14 @@ export default function Home() {
   return (
     <>
       {/* 위쪽 고정 메뉴 */}
-      <header className="sticky top-0 z-40 border-b border-sky-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b-2 border-paper-200 bg-paper-50/95 backdrop-blur">
         <nav
           aria-label="주요 메뉴"
           className="mx-auto flex h-14 w-full max-w-3xl items-center gap-1 px-3 sm:gap-2 sm:px-5"
         >
           <a href="#home" className="mr-auto flex items-center gap-2" aria-label="처음으로">
             <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
-            <span className="hidden font-extrabold text-leaf-700 sm:inline">새집증후군 알리미</span>
+            <span className="hidden font-story text-xl text-leaf-700 sm:inline">새집증후군 알리미</span>
           </a>
           {sections
             .filter((s) => s.id !== "home" && s.id !== "contact")
@@ -111,7 +122,7 @@ export default function Home() {
                 key={s.id}
                 href={`#${s.id}`}
                 aria-label={s.menu}
-                className="inline-flex min-h-11 items-center rounded-full px-3 text-base font-bold text-leaf-900 hover:bg-sky-100"
+                className="inline-flex min-h-11 items-center rounded-full px-3 font-story text-lg text-leaf-900 hover:bg-paper-100"
               >
                 {/* 휴대폰에서는 짧은 이름, 넓은 화면에서는 전체 이름 */}
                 <span className="sm:hidden">{s.menuShort}</span>
@@ -121,7 +132,7 @@ export default function Home() {
           <a
             href="#contact"
             aria-label="전화 문의"
-            className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-leaf-600 px-3 text-base font-bold text-white hover:bg-leaf-700"
+            className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-leaf-600 px-3 font-story text-lg text-white hover:bg-leaf-700"
           >
             <span aria-hidden="true">☎</span> 문의
           </a>
@@ -130,24 +141,28 @@ export default function Home() {
 
       <main className="flex-1">
         {/* ① 첫 화면 */}
-        <section
-          id="home"
-          className="scroll-mt-16 bg-sky-50 px-5 py-20 text-center sm:py-28"
-        >
-          <div className="mx-auto flex max-w-3xl flex-col items-center">
-            <HeroIllustration />
-            <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-leaf-700 sm:text-4xl">
-              {hero.title}
-            </h1>
+        <section id="home" className="scroll-mt-16 px-4 pt-8 pb-4 sm:pt-12">
+          {/* 동화책 표지: 두꺼운 테두리 + 책등(왼쪽 띠) */}
+          <div className="relative mx-auto flex max-w-3xl flex-col items-center overflow-hidden rounded-[2rem] border-4 border-leaf-700 bg-sky-50 px-6 pt-8 pb-10 pl-9 text-center shadow-[0_8px_0_#2a562c] sm:px-12 sm:pl-16">
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-3 bg-leaf-600 sm:w-5" />
+            <p className="font-story text-lg text-leaf-600">그림으로 보는 새집 공기 이야기</p>
+            <div className="mt-4 w-full max-w-sm rounded-[1.75rem] border-4 border-white bg-white shadow-md">
+              <HeroIllustration />
+            </div>
+            <h1 className="mt-8 font-story text-4xl text-leaf-700 sm:text-5xl">{hero.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-leaf-900/80">{hero.tagline}</p>
+            <div className="mx-auto max-w-sm text-left">
+              <SproutSays>안녕! 나는 새싹이야. 새집 공기 이야기를 들려줄게.</SproutSays>
+            </div>
             <a
               href="#theory"
-              className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-leaf-600 px-8 text-lg font-bold text-white shadow-md transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
+              className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-leaf-600 px-8 font-story text-xl text-white shadow-[0_4px_0_#2a562c] transition-transform hover:-translate-y-0.5 hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
             >
               {hero.cta} <span aria-hidden="true">↓</span>
             </a>
           </div>
         </section>
+        <WaveDivider from="transparent" to="#efe3c6" />
 
         {/* ② 이론·증상 */}
         <Section id="theory" title="새집증후군 이론과 증상">
@@ -253,7 +268,7 @@ export default function Home() {
         </Section>
 
         {/* ③ NST공법 */}
-        <Section id="nst" title="NST공법" tone="sky">
+        <Section id="nst" title="NST공법">
           <SubHeading>{nst.heading}</SubHeading>
           <p className="mt-4 text-lg leading-8">{nst.intro}</p>
 
@@ -338,7 +353,7 @@ export default function Home() {
         </Section>
 
         {/* ⑤ 전화 문의 */}
-        <Section id="contact" title="전화 문의" tone="sky">
+        <Section id="contact" title="전화 문의">
           <p className="mt-4 text-lg leading-8">
             더 궁금한 점이 있거나 시공 상담이 필요하면 전화로 문의해 주세요.
           </p>
@@ -346,7 +361,7 @@ export default function Home() {
             {/* 휴대폰: 누르면 전화 앱이 열린다 */}
             <a
               href={contact.tel}
-              className="inline-flex min-h-14 items-center gap-2 rounded-full bg-leaf-600 px-8 text-xl font-extrabold text-white shadow-md transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
+              className="inline-flex min-h-14 items-center gap-2 rounded-full bg-leaf-600 px-8 font-story text-2xl text-white shadow-[0_4px_0_#2a562c] transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
             >
               <span aria-hidden="true" className="anim-wiggle">📞</span> {contact.button}
             </a>

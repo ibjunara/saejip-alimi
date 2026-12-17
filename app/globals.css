@@ -20,6 +20,13 @@
   --color-leaf-700: #2a562c;
   --color-leaf-900: #1b3a1d;
 
+  /* 동화책 종이 색 */
+  --color-paper-50: #fffdf7;
+  --color-paper-100: #fbf5e6;
+  --color-paper-200: #efe3c6;
+  --color-paper-300: #e0cfa6;
+
+  --font-story: var(--font-jua), var(--font-noto-kr), sans-serif;
   --font-sans: var(--font-noto-kr), "Apple SD Gothic Neo", "Malgun Gothic",
     sans-serif;
 }
@@ -75,7 +82,10 @@ html {
 }
 
 body {
-  background: var(--color-sky-50);
+  /* 종이 질감: 아주 옅은 점무늬 */
+  background-color: var(--color-paper-100);
+  background-image: radial-gradient(rgba(160, 130, 80, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
   color: var(--color-leaf-900);
   font-family: var(--font-sans);
   /* 한글이 단어 중간에서 끊기지 않게 */
