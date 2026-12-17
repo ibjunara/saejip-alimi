@@ -11,6 +11,7 @@ import {
   type SectionId,
   type SourceId,
 } from "./content";
+import Quiz from "./quiz";
 
 // 한 페이지 구성 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
 // 글은 모두 content.ts에서 가져온다.
@@ -321,7 +322,10 @@ export default function Home() {
 
         {/* ④ OX 퀴즈 */}
         <Section id="quiz" title="OX 퀴즈">
-          <Placeholder task="작업 7" />
+          <p className="mt-4 text-lg leading-8">
+            새집증후군 상식, 얼마나 알고 있나요? O나 X를 눌러 보세요.
+          </p>
+          <Quiz />
         </Section>
 
         {/* ⑤ 전화 문의 */}
