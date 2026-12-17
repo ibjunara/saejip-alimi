@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 키 파일 (실수로 커밋하지 않게)
+*.key
+*-credentials.json
+credentials.json
+service-account*.json
