@@ -61,14 +61,6 @@ function Section({
   );
 }
 
-function Placeholder({ task }: { task: string }) {
-  return (
-    <p className="mt-6 rounded-2xl border-2 border-dashed border-sky-200 p-6 text-leaf-900/60">
-      이 칸의 내용은 {task}에서 채워요.
-    </p>
-  );
-}
-
 // 칸 안의 작은 제목
 function SubHeading({ children }: { children: ReactNode }) {
   return <h3 className="mt-10 text-xl font-bold text-leaf-900 sm:text-2xl">{children}</h3>;
@@ -330,7 +322,25 @@ export default function Home() {
 
         {/* ⑤ 전화 문의 */}
         <Section id="contact" title="전화 문의" tone="sky">
-          <Placeholder task={`작업 8 (${contact.phone})`} />
+          <p className="mt-4 text-lg leading-8">
+            더 궁금한 점이 있거나 시공 상담이 필요하면 전화로 문의해 주세요.
+          </p>
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:gap-6">
+            {/* 휴대폰: 누르면 전화 앱이 열린다 */}
+            <a
+              href={contact.tel}
+              className="inline-flex min-h-14 items-center gap-2 rounded-full bg-leaf-600 px-8 text-xl font-extrabold text-white shadow-md transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
+            >
+              <span aria-hidden="true">☎</span> {contact.button}
+            </a>
+            {/* PC: 전화가 걸리지 않으므로 번호와 상담 시간을 글자로도 보여준다 */}
+            <div>
+              <p className="text-2xl font-extrabold tracking-wide whitespace-nowrap text-leaf-700">
+                {contact.phone}
+              </p>
+              <p className="mt-1 text-lg text-leaf-900/80">{contact.hours}</p>
+            </div>
+          </div>
         </Section>
       </main>
     </>
