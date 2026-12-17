@@ -1,9 +1,18 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { contact, hero, sections, type SectionId } from "./content";
+import {
+  contact,
+  hero,
+  sections,
+  sources,
+  symptoms,
+  theory,
+  type SectionId,
+  type SourceId,
+} from "./content";
 
-// 작업 4: 한 페이지 뼈대 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
-// 각 칸의 내용은 PLAN.md 작업 5~8에서 채운다.
+// 한 페이지 구성 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
+// 글은 모두 content.ts에서 가져온다.
 
 // 다음 칸의 id와 이름을 찾는다 (마지막 칸이면 없음)
 function nextOf(id: SectionId) {
@@ -54,6 +63,24 @@ function Placeholder({ task }: { task: string }) {
   return (
     <p className="mt-6 rounded-2xl border-2 border-dashed border-sky-200 p-6 text-leaf-900/60">
       이 칸의 내용은 {task}에서 채워요.
+    </p>
+  );
+}
+
+// 칸 안의 작은 제목
+function SubHeading({ children }: { children: ReactNode }) {
+  return <h3 className="mt-10 text-xl font-bold text-leaf-900 sm:text-2xl">{children}</h3>;
+}
+
+// 출처 표시 (새 창으로 열림)
+function Source({ id }: { id: SourceId }) {
+  const s = sources[id];
+  return (
+    <p className="mt-3 text-sm text-leaf-900/60">
+      출처:{" "}
+      <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-leaf-700">
+        {s.name}
+      </a>
     </p>
   );
 }
@@ -125,7 +152,96 @@ export default function Home() {
 
         {/* ② 이론·증상 */}
         <Section id="theory" title="새집증후군 이론과 증상">
-          <Placeholder task="작업 5" />
+          {/* 이론 */}
+          <SubHeading>{theory.heading}</SubHeading>
+          <ul className="mt-4 space-y-3 text-lg leading-8">
+            {theory.points.map((p) => (
+              <li key={p.text} className="flex gap-3">
+                <span aria-hidden="true" className="mt-3 h-2 w-2 shrink-0 rounded-full bg-leaf-500" />
+                <span>{p.text}</span>
+              </li>
+            ))}
+          </ul>
+          <Source id="S3" />
+
+          {/* 어려운 말 풀이 */}
+          <div className="mt-6 rounded-2xl bg-sky-50 p-5">
+            <p className="font-bold text-leaf-700">어려운 말 풀이</p>
+            <dl className="mt-3 space-y-3">
+              {theory.terms.map((t) => (
+                <div key={t.word}>
+                  <dt className="font-bold">{t.word}</dt>
+                  <dd className="text-leaf-900/80">{t.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* 권고기준 */}
+          <SubHeading>{theory.standard.heading}</SubHeading>
+          <p className="mt-4 text-lg leading-8">{theory.standard.intro}</p>
+          <div className="mt-5 overflow-hidden rounded-2xl border border-sky-200">
+            <table className="w-full text-left text-base">
+              <caption className="sr-only">신축 공동주택 실내공기질 권고기준</caption>
+              <thead className="bg-sky-100 text-leaf-900">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-bold">물질</th>
+                  <th scope="col" className="px-4 py-3 font-bold">권고기준</th>
+                </tr>
+              </thead>
+              <tbody>
+                {theory.standard.rows.map((r) => (
+                  <tr key={r.name} className="border-t border-sky-100">
+                    <td className="px-4 py-3">{r.name}</td>
+                    <td className="px-4 py-3 font-medium whitespace-nowrap">{r.limit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-base text-leaf-900/70">{theory.standard.unitNote}</p>
+          <Source id={theory.standard.source} />
+
+          {/* 증상 */}
+          <SubHeading>{symptoms.heading}</SubHeading>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+            {symptoms.list.map((s) => (
+              <li key={s} className="rounded-2xl border border-sky-200 bg-white p-5 text-lg font-bold shadow-sm">
+                {s}
+              </li>
+            ))}
+          </ul>
+          <Source id={symptoms.source} />
+
+          {/* 집에서 할 수 있는 일 */}
+          <SubHeading>{symptoms.tipsHeading}</SubHeading>
+          <ul className="mt-5 space-y-3">
+            {symptoms.tips.map((t) => (
+              <li key={t.title} className="rounded-2xl bg-leaf-50 p-5">
+                <p className="text-lg font-bold text-leaf-700">{t.title}</p>
+                <p className="mt-1 text-lg leading-8">{t.text}</p>
+                {t.title === "베이크아웃" && (
+                  <p className="mt-2 text-base text-leaf-900/70">
+                    <span className="font-bold">베이크아웃이란?</span> {symptoms.bakeoutTerm}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Source id={symptoms.tipsSource} />
+
+          {/* 병원 진료 안내 */}
+          <div role="note" className="mt-8 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5">
+            <p className="text-lg font-bold text-amber-900">
+              <span aria-hidden="true">⚠ </span>
+              {symptoms.warning.title}
+            </p>
+            {symptoms.warning.lines.map((l) => (
+              <p key={l} className="mt-2 text-lg leading-8 text-amber-950">
+                {l}
+              </p>
+            ))}
+          </div>
         </Section>
 
         {/* ③ NST공법 */}
