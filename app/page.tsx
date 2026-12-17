@@ -99,7 +99,7 @@ export default function Home() {
                 key={s.id}
                 href={`#${s.id}`}
                 aria-label={s.menu}
-                className="rounded-full px-3 py-2 text-base font-bold text-leaf-900 hover:bg-sky-100"
+                className="inline-flex min-h-11 items-center rounded-full px-3 text-base font-bold text-leaf-900 hover:bg-sky-100"
               >
                 {/* 휴대폰에서는 짧은 이름, 넓은 화면에서는 전체 이름 */}
                 <span className="sm:hidden">{s.menuShort}</span>
@@ -109,7 +109,7 @@ export default function Home() {
           <a
             href="#contact"
             aria-label="전화 문의"
-            className="ml-1 rounded-full bg-leaf-600 px-3 py-2 text-base font-bold text-white hover:bg-leaf-700"
+            className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-full bg-leaf-600 px-3 text-base font-bold text-white hover:bg-leaf-700"
           >
             <span aria-hidden="true">☎</span> 문의
           </a>
