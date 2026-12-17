@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   contact,
   hero,
+  nst,
   sections,
   sources,
   symptoms,
@@ -246,7 +247,76 @@ export default function Home() {
 
         {/* ③ NST공법 */}
         <Section id="nst" title="NST공법" tone="sky">
-          <Placeholder task="작업 6" />
+          <SubHeading>{nst.heading}</SubHeading>
+          <p className="mt-4 text-lg leading-8">{nst.intro}</p>
+
+          {/* 3단계 */}
+          <ol className="mt-6 space-y-3">
+            {nst.steps.map((s) => (
+              <li key={s.product} className="flex gap-4 rounded-2xl bg-white p-5 shadow-sm">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-600 text-lg font-extrabold text-white"
+                >
+                  {s.step}
+                </span>
+                <div>
+                  <p className="text-lg font-bold text-leaf-700">
+                    <span className="sr-only">{s.step}단계: </span>
+                    {s.product} <span className="font-medium text-leaf-900/70">· {s.where}</span>
+                  </p>
+                  <p className="mt-1 text-lg leading-8">{s.what}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-base text-leaf-900/70">{nst.stepsNote}</p>
+
+          {/* 시공 안내 */}
+          <SubHeading>시공은 이렇게 해요</SubHeading>
+          <ul className="mt-4 space-y-2 text-lg leading-8">
+            {nst.process.map((p) => (
+              <li key={p} className="flex gap-3">
+                <span aria-hidden="true" className="mt-3 h-2 w-2 shrink-0 rounded-full bg-leaf-500" />
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* 시험 결과 (조건과 함께) */}
+          <SubHeading>시험 결과</SubHeading>
+          <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-lg leading-8">{nst.testResult.text}</p>
+            <p className="mt-2 text-base font-medium text-leaf-900/70">※ {nst.testResult.condition}</p>
+          </div>
+          <Source id={nst.source} />
+
+          {/* 이미 시공한 고객 안내 */}
+          <div role="note" className="mt-8 rounded-2xl border-2 border-leaf-300 bg-leaf-50 p-5">
+            <p className="text-lg font-bold text-leaf-700">이미 시공한 고객님께</p>
+            <p className="mt-2 text-lg leading-8">
+              {nst.customerNotice.split(contact.phone)[0]}
+              <a href={contact.tel} className="font-bold whitespace-nowrap text-leaf-700 underline underline-offset-2">
+                {contact.phone}
+              </a>
+              {nst.customerNotice.split(contact.phone)[1]}
+            </p>
+          </div>
+
+          {/* 칸 맨 아래: knst.co.kr 링크와 확인 날짜 */}
+          <div className="mt-8 border-t border-sky-200 pt-6">
+            <a
+              href={nst.moreLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-lg font-bold text-leaf-700 underline underline-offset-4 hover:text-leaf-900"
+            >
+              {nst.moreLink.text} <span aria-hidden="true">↗</span>
+            </a>
+            <p className="mt-2 text-sm text-leaf-900/60">
+              knst.co.kr 내용 확인 날짜: {nst.checkedDate}
+            </p>
+          </div>
         </Section>
 
         {/* ④ OX 퀴즈 */}
