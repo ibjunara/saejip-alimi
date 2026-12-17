@@ -13,7 +13,8 @@ import {
 } from "./content";
 import Quiz from "./quiz";
 import { HeroIllustration, MascotSays, WaveDivider } from "./illustrations";
-import { BakeoutScene, NstScene, TheoryScene } from "./motion-scenes";
+import { NstScene, TheoryScene } from "./motion-scenes";
+import { BakeoutPlay, FindParticles, OrderGame, ReadAloud, StickerBoard } from "./focus-play";
 import { ChapterStamp, FlipCards, ReadingProgress, SymptomCards, VentPlay } from "./play";
 
 // 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
@@ -28,12 +29,15 @@ const productTones = [
 ];
 
 // 동화책의 장 이름과 캐릭터의 한마디 (장식용 안내 문구)
-const chapters: Partial<Record<SectionId, { label: string; say: string }>> = {
-  theory: { label: "제1장", say: "새집 공기에는 어떤 비밀이 있을까? 같이 알아보자!" },
-  nst: { label: "제2장", say: "공기를 깨끗하게 돕는 방법도 알아볼까?" },
-  quiz: { label: "제3장", say: "이제 퀴즈로 확인해 보자. 틀려도 괜찮아!" },
-  contact: { label: "마지막 장", say: "더 궁금한 건 전화로 물어봐요!" },
+// learn: 장 첫머리에 보이는 "이 장에서 배울 것" 한 줄
+const chapters: Partial<Record<SectionId, { label: string; say: string; learn: string }>> = {
+  theory: { label: "제1장", say: "새집 공기에는 어떤 비밀이 있을까? 같이 알아보자!", learn: "새집 공기 속 물질과, 집에서 할 수 있는 일을 알아봐요." },
+  nst: { label: "제2장", say: "공기를 깨끗하게 돕는 방법도 알아볼까?", learn: "NST공법의 3단계(가구 → 수납장 → 벽)를 알아봐요." },
+  quiz: { label: "제3장", say: "이제 퀴즈로 확인해 보자. 틀려도 괜찮아!", learn: "배운 내용을 O, X로 확인해요." },
+  contact: { label: "마지막 장", say: "더 궁금한 건 전화로 물어봐요!", learn: "더 궁금한 점을 전화로 물어보는 방법을 알아봐요." },
 };
+// 도장판에 보일 장 이름 (순서대로)
+const chapterLabels = sections.flatMap((s) => (chapters[s.id] ? [chapters[s.id]!.label] : []));
 
 // 한 페이지 구성 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
 // 글은 모두 content.ts에서 가져온다.
@@ -58,7 +62,7 @@ function NextButton({ from }: { from: SectionId }) {
 }
 
 // 칸 하나 = 동화책 한 쪽 (종이 카드 + 장 이름 + 캐릭터 말풍선 + 쪽 번호)
-function Section({ id, title, children }: { id: SectionId; title: string; children?: ReactNode }) {
+function Section({ id, title, read, after, children }: { id: SectionId; title: string; read?: string[]; after?: ReactNode; children?: ReactNode }) {
   const chapter = chapters[id];
   const page = sections.findIndex((s) => s.id === id);
   return (
@@ -79,9 +83,16 @@ function Section({ id, title, children }: { id: SectionId; title: string; childr
           </span>
           {title}
         </h2>
+        {chapter && (
+          <p className="mt-4 rounded-2xl bg-leaf-50 px-4 py-3 font-story text-xl leading-8 text-leaf-700">
+            <span aria-hidden="true">📖 </span>이 장에서 배울 것: {chapter.learn}
+          </p>
+        )}
+        {read && <ReadAloud lines={read} />}
         {chapter && <MascotSays>{chapter.say}</MascotSays>}
         {children}
         {chapter && <ChapterStamp label={chapter.label} />}
+        {after}
         <NextButton from={id} />
         {/* 쪽 번호 */}
         <p aria-hidden="true" className="mt-8 text-center font-story text-base text-paper-300">
@@ -190,7 +201,7 @@ export default function Home() {
         <WaveDivider from="transparent" to="#efe3c6" />
 
         {/* ② 이론·증상 */}
-        <Section id="theory" title="새집증후군 이론과 증상">
+        <Section id="theory" title="새집증후군 이론과 증상" read={[theory.heading, ...theory.points.map((p) => p.text), symptoms.heading, ...symptoms.list]}>
           {/* 이론 */}
           <SubHeading>{theory.heading}</SubHeading>
           <TheoryScene />
@@ -203,6 +214,9 @@ export default function Home() {
             ))}
           </ul>
           <Source id="S3" />
+
+          {/* 숨은 알갱이 찾기 */}
+          <FindParticles />
 
           {/* 어려운 말 카드 (눌러서 뒤집기) */}
           <FlipCards terms={theory.terms} />
@@ -243,7 +257,7 @@ export default function Home() {
           <SubHeading>{symptoms.tipsHeading}</SubHeading>
           <div className="grid gap-x-4 sm:grid-cols-2">
             <VentPlay />
-            <BakeoutScene />
+            <BakeoutPlay />
           </div>
           <ul className="mt-5 space-y-3">
             {symptoms.tips.map((t) => (
@@ -280,7 +294,7 @@ export default function Home() {
         </Section>
 
         {/* ③ NST공법 */}
-        <Section id="nst" title="NST공법">
+        <Section id="nst" title="NST공법" read={[nst.heading, nst.intro, ...nst.steps.map((s) => `${s.step}단계 ${s.product}. ${s.how.join(" ")}`)]}>
           <SubHeading>{nst.heading}</SubHeading>
           <p className="mt-4 text-lg leading-8">{nst.intro}</p>
           <NstScene />
@@ -381,6 +395,8 @@ export default function Home() {
             })}
           </ol>
           <p className="mt-3 text-base text-leaf-900/70">{nst.stepsNote}</p>
+          {/* 순서 맞추기 */}
+          <OrderGame steps={nst.steps} />
           <Source id={nst.source} />
 
           {/* 시공 안내 */}
@@ -431,7 +447,7 @@ export default function Home() {
         </Section>
 
         {/* ⑤ 전화 문의 */}
-        <Section id="contact" title="전화 문의">
+        <Section id="contact" title="전화 문의" after={<StickerBoard labels={chapterLabels} />}>
           <p className="mt-4 text-lg leading-8">
             더 궁금한 점이 있거나 시공 상담이 필요하면 전화로 문의해 주세요.
           </p>

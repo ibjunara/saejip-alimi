@@ -5,6 +5,7 @@
 // 아무것도 저장하지 않는다 (새로고침하면 처음으로 돌아간다).
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { addStamp } from "./focus-play";
 import { MascotSays } from "./illustrations";
 
 // ── 단어 카드 뒤집기 ─────────────────────────────
@@ -212,6 +213,7 @@ export function ChapterStamp({ label }: { label: string }) {
       ([e]) => {
         if (e.isIntersecting) {
           setStamped(true);
+          addStamp(label);
           io.disconnect();
         }
       },
@@ -219,7 +221,7 @@ export function ChapterStamp({ label }: { label: string }) {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [label]);
   return (
     <div ref={ref} className="mt-8 flex min-h-24 items-center justify-center">
       {stamped ? (

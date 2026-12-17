@@ -100,19 +100,6 @@ function Room({ outside = true }: { outside?: boolean }) {
   );
 }
 
-// 창문 (오른쪽 벽). openCls 클래스가 창문 유리를 옆으로 밀어 연다.
-function Window({ openCls }: { openCls: string }) {
-  return (
-    <g>
-      <rect x="200" y="40" width="46" height="62" rx="4" fill="#c3e0e6" stroke="#2a562c" strokeWidth="3" />
-      <g className={openCls} style={{ transformOrigin: "right center" }}>
-        <rect x="201.5" y="41.5" width="43" height="59" rx="3" fill="#e9f5f7" stroke="#2a562c" strokeWidth="2" />
-        <path d="M223 42 V100" stroke="#2a562c" strokeWidth="2" />
-      </g>
-    </g>
-  );
-}
-
 // 가구 (서랍장)
 function Cabinet({ x = 24, y = 96 }: { x?: number; y?: number }) {
   return (
@@ -183,58 +170,7 @@ export function TheoryScene() {
 
 // (움짤 ② 환기는 직접 눌러 보는 '창문 열기 체험'(play.tsx)으로 바뀜)
 
-// ── 움짤 ③ 베이크아웃 ─────────────────────────────
-
-export function BakeoutScene() {
-  return (
-    <MotionScene
-      title="움직이는 그림: 베이크아웃"
-      label="문과 창문을 닫고 난방으로 온도를 올리면 물질이 많이 나오고, 창문을 열어 내보내는 움직이는 그림"
-      captions={["문과 창문을 모두 닫아요.", "난방으로 실내 온도를 35~40℃까지 올려요.", "창문을 열어 환기해요."]}
-    >
-      <Room />
-      {/* 따뜻해지는 방 */}
-      <rect className="s-warm" x="0" y="0" width="250" height="200" fill="#f4a261" />
-      <Window openCls="s-open3" />
-      {/* 온도계 */}
-      <g>
-        <rect x="34" y="40" width="16" height="84" rx="8" fill="#ffffff" stroke="#2a562c" strokeWidth="2.5" />
-        <rect className="s-heat" x="38" y="48" width="8" height="72" rx="4" fill="#e76f51" style={{ transformOrigin: "center bottom" }} />
-        <circle cx="42" cy="130" r="12" fill="#e76f51" stroke="#2a562c" strokeWidth="2.5" />
-        <text x="60" y="58" className="s-show23 font-story" fontSize="18" fill="#b0452c">
-          35~40℃
-        </text>
-      </g>
-      {/* 난방 물결 (바닥) */}
-      <g className="s-show2" fill="none" stroke="#e76f51" strokeWidth="2.5" strokeLinecap="round">
-        <path className="s-float" d="M90 145 q5 -8 0 -16 t0 -16" />
-        <path className="s-float" d="M130 145 q5 -8 0 -16 t0 -16" style={{ animationDelay: "0.6s" }} />
-        <path className="s-float" d="M170 145 q5 -8 0 -16 t0 -16" style={{ animationDelay: "1.2s" }} />
-      </g>
-      <g className="s-out3">
-        {[
-          [100, 80],
-          [150, 70],
-        ].map(([x, y], i) => (
-          <Particle key={i} x={x} y={y} i={i} cls="s-float" />
-        ))}
-        {/* 데우면 더 많이 나와요 */}
-        <g className="s-show23">
-          {[
-            [90, 110],
-            [125, 95],
-            [175, 105],
-            [140, 125],
-            [190, 75],
-            [115, 60],
-          ].map(([x, y], i) => (
-            <Particle key={i} x={x} y={y} i={i + 2} cls="s-float" />
-          ))}
-        </g>
-      </g>
-    </MotionScene>
-  );
-}
+// (움짤 ③ 베이크아웃은 직접 해 보는 '온도 슬라이더'(focus-play.tsx)로 바뀜)
 
 // ── 움짤 ④ NST공법 3단계 (회사 설명) ─────────────────
 
