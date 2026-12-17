@@ -181,38 +181,7 @@ export function TheoryScene() {
   );
 }
 
-// ── 움짤 ② 창문을 열어 환기해요 ─────────────────────
-
-export function VentScene() {
-  return (
-    <MotionScene
-      title="움직이는 그림: 환기"
-      label="창문을 열면 바람이 통하면서 집 안의 물질이 밖으로 나가는 움직이는 그림"
-      captions={["집 안 공기 속에 물질이 떠다녀요.", "앞뒤 창문을 모두 열어요.", "바람이 통하면 물질이 밖으로 나가요."]}
-    >
-      <Room />
-      <Cabinet />
-      <Window openCls="s-open2" />
-      {/* 바람 */}
-      <g className="s-show23" fill="none" stroke="#3e8fa6" strokeWidth="3" strokeLinecap="round" strokeDasharray="7 7">
-        <path className="s-wind" d="M100 66 q40 -10 80 0 t90 -6" />
-        <path className="s-wind" d="M100 86 q40 8 80 0 t90 4" />
-      </g>
-      <g className="s-out3">
-        {[
-          [110, 70],
-          [140, 110],
-          [170, 60],
-          [120, 130],
-          [180, 120],
-          [150, 85],
-        ].map(([x, y], i) => (
-          <Particle key={i} x={x} y={y} i={i} cls="s-float" />
-        ))}
-      </g>
-    </MotionScene>
-  );
-}
+// (움짤 ② 환기는 직접 눌러 보는 '창문 열기 체험'(play.tsx)으로 바뀜)
 
 // ── 움짤 ③ 베이크아웃 ─────────────────────────────
 

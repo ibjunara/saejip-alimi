@@ -13,7 +13,8 @@ import {
 } from "./content";
 import Quiz from "./quiz";
 import { HeroIllustration, MascotSays, WaveDivider } from "./illustrations";
-import { BakeoutScene, NstScene, TheoryScene, VentScene } from "./motion-scenes";
+import { BakeoutScene, NstScene, TheoryScene } from "./motion-scenes";
+import { ChapterStamp, FlipCards, ReadingProgress, SymptomCards, VentPlay } from "./play";
 
 // 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
 const sectionIcons: Record<SectionId, string> = { home: "🏠", theory: "🔍", nst: "🌿", quiz: "🎯", contact: "📞" };
@@ -80,6 +81,7 @@ function Section({ id, title, children }: { id: SectionId; title: string; childr
         </h2>
         {chapter && <MascotSays>{chapter.say}</MascotSays>}
         {children}
+        {chapter && <ChapterStamp label={chapter.label} />}
         <NextButton from={id} />
         {/* 쪽 번호 */}
         <p aria-hidden="true" className="mt-8 text-center font-story text-base text-paper-300">
@@ -93,6 +95,22 @@ function Section({ id, title, children }: { id: SectionId; title: string; childr
 // 칸 안의 작은 제목
 function SubHeading({ children }: { children: ReactNode }) {
   return <h3 className="mt-10 font-story text-2xl text-leaf-900 sm:text-3xl">{children}</h3>;
+}
+
+// 어른을 위한 자세한 정보 (눌러서 펼치기) — 글과 출처는 그대로 두고 접어만 둔다
+function ForAdults({ label = "어른을 위한 자세한 정보", children }: { label?: string; children: ReactNode }) {
+  return (
+    <details className="group mt-5 rounded-2xl border-2 border-dashed border-paper-300 bg-white/70">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-story text-lg text-leaf-700 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true">👨‍👩‍👧</span>
+        <span className="flex-1">{label}</span>
+        <span aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none">
+          ▼
+        </span>
+      </summary>
+      <div className="px-4 pb-4">{children}</div>
+    </details>
+  );
 }
 
 // 출처 표시 (새 창으로 열림)
@@ -113,6 +131,7 @@ export default function Home() {
     <>
       {/* 위쪽 고정 메뉴 */}
       <header className="sticky top-0 z-40 border-b-2 border-paper-200 bg-paper-50/95 backdrop-blur">
+        <ReadingProgress />
         <nav
           aria-label="주요 메뉴"
           className="mx-auto flex h-14 w-full max-w-3xl items-center gap-1 px-3 sm:gap-2 sm:px-5"
@@ -185,23 +204,14 @@ export default function Home() {
           </ul>
           <Source id="S3" />
 
-          {/* 어려운 말 풀이 */}
-          <div className="mt-6 rounded-2xl bg-sky-50 p-5">
-            <p className="font-bold text-leaf-700">어려운 말 풀이</p>
-            <dl className="mt-3 space-y-3">
-              {theory.terms.map((t) => (
-                <div key={t.word}>
-                  <dt className="font-bold">{t.word}</dt>
-                  <dd className="text-leaf-900/80">{t.meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          {/* 어려운 말 카드 (눌러서 뒤집기) */}
+          <FlipCards terms={theory.terms} />
 
           {/* 권고기준 */}
           <SubHeading>{theory.standard.heading}</SubHeading>
           <p className="mt-4 text-lg leading-8">{theory.standard.intro}</p>
-          <div className="mt-5 overflow-hidden rounded-2xl border border-sky-200">
+          <ForAdults label="어른을 위한 자세한 정보: 기준 표">
+          <div className="mt-2 overflow-hidden rounded-2xl border border-sky-200">
             <table className="w-full text-left text-base">
               <caption className="sr-only">신축 공동주택 실내공기질 권고기준</caption>
               <thead className="bg-sky-100 text-leaf-900">
@@ -222,25 +232,17 @@ export default function Home() {
           </div>
           <p className="mt-3 text-base text-leaf-900/70">{theory.standard.unitNote}</p>
           <Source id={theory.standard.source} />
+          </ForAdults>
 
           {/* 증상 */}
           <SubHeading>{symptoms.heading}</SubHeading>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-            {symptoms.list.map((s, i) => (
-              <li key={s} className="flex items-center gap-4 rounded-2xl border border-sky-200 bg-white p-5 text-lg font-bold shadow-sm sm:flex-col sm:text-center">
-                <span aria-hidden="true" className="text-5xl">
-                  {symptomIcons[i]}
-                </span>
-                {s}
-              </li>
-            ))}
-          </ul>
+          <SymptomCards list={symptoms.list} icons={symptomIcons} tips={symptoms.tapTips} />
           <Source id={symptoms.source} />
 
           {/* 집에서 할 수 있는 일 */}
           <SubHeading>{symptoms.tipsHeading}</SubHeading>
           <div className="grid gap-x-4 sm:grid-cols-2">
-            <VentScene />
+            <VentPlay />
             <BakeoutScene />
           </div>
           <ul className="mt-5 space-y-3">
@@ -341,8 +343,9 @@ export default function Home() {
                       ))}
                     </ol>
 
+                    <ForAdults label="어른을 위한 자세한 정보: 시공 장소·시험 결과">
                     {/* 시공하는 곳 */}
-                    <p className="mt-5 font-story text-lg text-leaf-700">이런 곳에 시공해요</p>
+                    <p className="mt-2 font-story text-lg text-leaf-700">이런 곳에 시공해요</p>
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {s.places.map((pl) => (
                         <li key={pl} className="rounded-xl border-2 border-paper-200 bg-paper-50 px-3 py-1.5 text-base">
@@ -371,6 +374,7 @@ export default function Home() {
                     >
                       {s.product} 자세히 보기 <span aria-hidden="true">↗</span>
                     </a>
+                    </ForAdults>
                   </div>
                 </li>
               );

@@ -15,6 +15,12 @@ export default function Quiz() {
 
   if (finished) {
     const correct = countCorrect(quiz, choices);
+    const badge =
+      correct === total
+        ? { icon: "🎓", title: "새집 공기 박사" }
+        : correct >= 3
+          ? { icon: "🧭", title: "새집 공기 탐험가" }
+          : { icon: "🌱", title: "새집 공기 새내기" };
     return (
       <div className="mt-6 rounded-2xl bg-sky-50 p-6 text-center" aria-live="polite">
         <p aria-hidden="true" className="anim-pop text-6xl">
@@ -30,6 +36,16 @@ export default function Quiz() {
             </span>
           ))}
         </p>
+        {/* 배지 (화면에만 보이고 저장하지 않음) */}
+        <div className="anim-pop mx-auto mt-5 flex w-fit flex-col items-center" style={{ animationDelay: "0.9s" }}>
+          <div className="flex h-28 w-28 flex-col items-center justify-center rounded-full border-4 border-[#e9b949] bg-[#fff4cc] shadow-[0_4px_0_#c9952a]">
+            <span aria-hidden="true" className="text-4xl">
+              {badge.icon}
+            </span>
+            <span className="font-story text-sm text-[#7a5200]">배지 획득!</span>
+          </div>
+          <p className="mt-2 rounded-full bg-[#e9b949] px-4 py-1 font-story text-lg text-white">{badge.title}</p>
+        </div>
         <p className="mt-4 text-lg leading-8">
           더 궁금한 점은 아래 전화 문의로 물어보세요.
         </p>

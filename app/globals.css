@@ -175,3 +175,13 @@ body {
 .s-brush { animation: s-brush 9s ease-in-out infinite; }
 .s-coat { animation: s-coat 9s ease-in-out infinite; }
 .s-spray { animation: s-spray 1s ease-out infinite; }
+
+/* 장 도장: 쾅 찍히는 효과 (움직임 줄이기를 켠 사람은 바로 보임) */
+@keyframes stamp {
+  0% { transform: scale(2.2) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(0.9) rotate(-12deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim-stamp { animation: stamp 0.5s ease-out both; }
+}
