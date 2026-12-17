@@ -29,6 +29,51 @@ html {
   scroll-behavior: smooth;
 }
 
+/*
+  움직임 효과 — 운영체제에서 "움직임 줄이기"를 켠 사람에게는 보여주지 않는다.
+  SVG 안의 도형도 제자리에서 움직이도록 transform-box를 맞춘다.
+*/
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate(70px, -34px) scale(0.6); opacity: 0; }
+}
+@keyframes cloud {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(16px); }
+}
+@keyframes wind {
+  to { stroke-dashoffset: -28; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg); }
+  75% { transform: rotate(12deg); }
+}
+
+.anim-drift, .anim-cloud, .anim-bob, .anim-pop, .anim-wiggle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-drift { animation: drift 3.2s ease-out infinite; }
+  .anim-cloud { animation: cloud 6s ease-in-out infinite; }
+  .anim-wind { animation: wind 1.2s linear infinite; }
+  .anim-bob { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  .anim-pop { animation: pop 0.45s ease-out both; }
+  .anim-wiggle { display: inline-block; animation: wiggle 1.6s ease-in-out infinite; }
+}
+
 body {
   background: var(--color-sky-50);
   color: var(--color-leaf-900);

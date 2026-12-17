@@ -17,8 +17,19 @@ export default function Quiz() {
     const correct = countCorrect(quiz, choices);
     return (
       <div className="mt-6 rounded-2xl bg-sky-50 p-6 text-center" aria-live="polite">
-        <p className="text-lg text-leaf-900/80">퀴즈 결과</p>
+        <p aria-hidden="true" className="anim-pop text-6xl">
+          {correct === total ? "🏆" : correct >= total / 2 ? "🎉" : "💪"}
+        </p>
+        <p className="mt-3 text-lg text-leaf-900/80">퀴즈 결과</p>
         <p className="mt-2 text-3xl font-extrabold text-leaf-700">{resultText(total, correct)}</p>
+        {/* 맞힌 만큼 별 표시 */}
+        <p aria-hidden="true" className="mt-3 text-3xl tracking-widest">
+          {quiz.map((_, i) => (
+            <span key={i} className={i < correct ? "anim-pop inline-block" : "inline-block opacity-30 grayscale"} style={{ animationDelay: `${0.15 * (i + 1)}s` }}>
+              ⭐
+            </span>
+          ))}
+        </p>
         <p className="mt-4 text-lg leading-8">
           더 궁금한 점은 아래 전화 문의로 물어보세요.
         </p>
@@ -44,9 +55,20 @@ export default function Quiz() {
 
   return (
     <div className="mt-6 rounded-2xl border border-sky-200 bg-white p-6 shadow-sm">
-      <p className="text-base font-bold text-leaf-600">
-        {index + 1} / {total} 문제
-      </p>
+      <div className="flex items-center justify-between">
+        <p className="text-base font-bold text-leaf-600">
+          {index + 1} / {total} 문제
+        </p>
+        {/* 진행 점: 지나온 문제는 맞음(초록)·틀림(주황)으로 표시 */}
+        <div aria-hidden="true" className="flex gap-1.5">
+          {quiz.map((qq, i) => {
+            const c = choices[i];
+            const color =
+              c === null ? (i === index ? "bg-sky-500" : "bg-sky-200") : isCorrect(qq, c) ? "bg-leaf-500" : "bg-amber-400";
+            return <span key={i} className={`h-3 w-3 rounded-full ${color}`} />;
+          })}
+        </div>
+      </div>
       <p className="mt-3 text-xl leading-9 font-bold">{q.question}</p>
 
       {/* O / X 버튼 */}
@@ -61,7 +83,7 @@ export default function Quiz() {
               disabled={answered}
               aria-pressed={picked}
               aria-label={c === "O" ? "O, 맞다" : "X, 아니다"}
-              className={`min-h-20 rounded-2xl border-4 text-4xl font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${
+              className={`min-h-20 rounded-2xl border-4 text-4xl font-extrabold transition-colors ${picked ? "anim-pop" : ""} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${
                 picked
                   ? "border-leaf-600 bg-leaf-600 text-white"
                   : "border-sky-200 bg-sky-50 text-leaf-700 enabled:hover:border-leaf-500"
@@ -76,9 +98,12 @@ export default function Quiz() {
       {/* 바로 해설 */}
       <div aria-live="polite">
         {answered && (
-          <div className={`mt-6 rounded-2xl p-5 ${correct ? "bg-leaf-50" : "bg-amber-50"}`}>
-            <p className={`text-xl font-extrabold ${correct ? "text-leaf-700" : "text-amber-900"}`}>
-              {correct ? "✓ 맞았어요!" : `✗ 아쉬워요. 정답은 ${q.answer}예요.`}
+          <div key={index} className={`anim-pop mt-6 rounded-2xl p-5 ${correct ? "bg-leaf-50" : "bg-amber-50"}`}>
+            <p className={`flex items-center gap-2 text-xl font-extrabold ${correct ? "text-leaf-700" : "text-amber-900"}`}>
+              <span aria-hidden="true" className="text-3xl">
+                {correct ? "🎉" : "💡"}
+              </span>
+              {correct ? "맞았어요!" : `아쉬워요. 정답은 ${q.answer}예요.`}
             </p>
             <p className="mt-2 text-lg leading-8">{q.explanation}</p>
             <p className="mt-2 text-sm text-leaf-900/60">

@@ -12,6 +12,13 @@ import {
   type SourceId,
 } from "./content";
 import Quiz from "./quiz";
+import { AirFlowStrip, HeroIllustration } from "./illustrations";
+
+// 그림 아이콘 (장식용 — 화면 낭독기는 읽지 않는다)
+const sectionIcons: Record<SectionId, string> = { home: "🏠", theory: "🔍", nst: "🌿", quiz: "🎯", contact: "📞" };
+const symptomIcons = ["👃", "🤕", "👀"];
+const tipIcons: Record<string, string> = { 환기: "🪟", 공기청정기: "💨", 베이크아웃: "🌡️" };
+const stepIcons = ["🪑", "🗄️", "🧱"];
 
 // 한 페이지 구성 — 위쪽 고정 메뉴 + 칸 5개 + "다음" 버튼
 // 글은 모두 content.ts에서 가져온다.
@@ -53,7 +60,12 @@ function Section({
       className={`scroll-mt-16 px-5 py-16 sm:py-20 ${tone === "sky" ? "bg-sky-100" : "bg-white"}`}
     >
       <div className="mx-auto w-full max-w-3xl">
-        <h2 className="text-2xl font-extrabold text-leaf-700 sm:text-3xl">{title}</h2>
+        <h2 className="flex items-center gap-3 text-2xl font-extrabold text-leaf-700 sm:text-3xl">
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-3xl shadow-sm ring-1 ring-sky-200">
+            {sectionIcons[id]}
+          </span>
+          {title}
+        </h2>
         {children}
         <NextButton from={id} />
       </div>
@@ -123,14 +135,7 @@ export default function Home() {
           className="scroll-mt-16 bg-sky-50 px-5 py-20 text-center sm:py-28"
         >
           <div className="mx-auto flex max-w-3xl flex-col items-center">
-            <Image
-              src="/logo.png"
-              alt="NST공법 로고 — 실내공기질개선 시공"
-              width={693}
-              height={693}
-              priority
-              className="h-32 w-32 rounded-2xl shadow-md sm:h-40 sm:w-40"
-            />
+            <HeroIllustration />
             <h1 className="mt-8 text-3xl font-extrabold tracking-tight text-leaf-700 sm:text-4xl">
               {hero.title}
             </h1>
@@ -148,6 +153,7 @@ export default function Home() {
         <Section id="theory" title="새집증후군 이론과 증상">
           {/* 이론 */}
           <SubHeading>{theory.heading}</SubHeading>
+          <AirFlowStrip />
           <ul className="mt-4 space-y-3 text-lg leading-8">
             {theory.points.map((p) => (
               <li key={p.text} className="flex gap-3">
@@ -199,8 +205,11 @@ export default function Home() {
           {/* 증상 */}
           <SubHeading>{symptoms.heading}</SubHeading>
           <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-            {symptoms.list.map((s) => (
-              <li key={s} className="rounded-2xl border border-sky-200 bg-white p-5 text-lg font-bold shadow-sm">
+            {symptoms.list.map((s, i) => (
+              <li key={s} className="flex items-center gap-4 rounded-2xl border border-sky-200 bg-white p-5 text-lg font-bold shadow-sm sm:flex-col sm:text-center">
+                <span aria-hidden="true" className="text-5xl">
+                  {symptomIcons[i]}
+                </span>
                 {s}
               </li>
             ))}
@@ -212,7 +221,12 @@ export default function Home() {
           <ul className="mt-5 space-y-3">
             {symptoms.tips.map((t) => (
               <li key={t.title} className="rounded-2xl bg-leaf-50 p-5">
-                <p className="text-lg font-bold text-leaf-700">{t.title}</p>
+                <p className="flex items-center gap-2 text-lg font-bold text-leaf-700">
+                  <span aria-hidden="true" className="text-3xl">
+                    {tipIcons[t.title]}
+                  </span>
+                  {t.title}
+                </p>
                 <p className="mt-1 text-lg leading-8">{t.text}</p>
                 {t.title === "베이크아웃" && (
                   <p className="mt-2 text-base text-leaf-900/70">
@@ -253,13 +267,16 @@ export default function Home() {
                 >
                   {s.step}
                 </span>
-                <div>
+                <div className="flex-1">
                   <p className="text-lg font-bold text-leaf-700">
                     <span className="sr-only">{s.step}단계: </span>
                     {s.product} <span className="font-medium text-leaf-900/70">· {s.where}</span>
                   </p>
                   <p className="mt-1 text-lg leading-8">{s.what}</p>
                 </div>
+                <span aria-hidden="true" className="self-center text-4xl">
+                  {stepIcons[s.step - 1]}
+                </span>
               </li>
             ))}
           </ol>
@@ -331,7 +348,7 @@ export default function Home() {
               href={contact.tel}
               className="inline-flex min-h-14 items-center gap-2 rounded-full bg-leaf-600 px-8 text-xl font-extrabold text-white shadow-md transition-colors hover:bg-leaf-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600"
             >
-              <span aria-hidden="true">☎</span> {contact.button}
+              <span aria-hidden="true" className="anim-wiggle">📞</span> {contact.button}
             </a>
             {/* PC: 전화가 걸리지 않으므로 번호와 상담 시간을 글자로도 보여준다 */}
             <div>
