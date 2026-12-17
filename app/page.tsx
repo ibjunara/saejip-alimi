@@ -12,6 +12,7 @@ import {
   type SourceId,
 } from "./content";
 import Quiz from "./quiz";
+import StoryTabs from "./story-tabs";
 import { HeroIllustration, MascotSays, WaveDivider } from "./illustrations";
 import { NstScene, TheoryScene } from "./motion-scenes";
 import { BakeoutPlay, FindParticles, OrderGame, ReadAloud, StickerBoard } from "./focus-play";
@@ -27,6 +28,9 @@ const productTones = [
   { band: "bg-leaf-100", border: "border-leaf-300", chip: "bg-leaf-100 text-leaf-900", dot: "bg-leaf-500" },
   { band: "bg-sky-200", border: "border-sky-500/50", chip: "bg-sky-100 text-[#1f5566]", dot: "bg-sky-500" },
 ];
+
+// 탭 색 (제품 라벨 색과 같음)
+const productTabTones = ["bg-[#fde3cf] border-[#f4b183]", "bg-leaf-100 border-leaf-300", "bg-sky-200 border-sky-500/50"];
 
 // 동화책의 장 이름과 캐릭터의 한마디 (장식용 안내 문구)
 // learn: 장 첫머리에 보이는 "이 장에서 배울 것" 한 줄
@@ -204,7 +208,6 @@ export default function Home() {
         <Section id="theory" title="새집증후군 이론과 증상" read={[theory.heading, ...theory.points.map((p) => p.text), symptoms.heading, ...symptoms.list]}>
           {/* 이론 */}
           <SubHeading>{theory.heading}</SubHeading>
-          <TheoryScene />
           <ul className="mt-4 space-y-3 text-lg leading-8">
             {theory.points.map((p) => (
               <li key={p.text} className="flex gap-3">
@@ -215,8 +218,17 @@ export default function Home() {
           </ul>
           <Source id="S3" />
 
-          {/* 숨은 알갱이 찾기 */}
-          <FindParticles />
+          {/* 움직이는 그림 / 숨은 알갱이 찾기 — 탭으로 한 장씩 */}
+          <StoryTabs
+            idPrefix="see"
+            label="그림으로 알아보기"
+            hint="그림으로 보고, 직접 찾아봐요"
+            tabs={[
+              { top: "🎬", main: "움직이는 그림", icon: true },
+              { top: "🔎", main: "알갱이 찾기", icon: true },
+            ]}
+            panels={[<TheoryScene key="scene" />, <FindParticles key="find" />]}
+          />
 
           {/* 어려운 말 카드 (눌러서 뒤집기) */}
           <FlipCards terms={theory.terms} />
@@ -255,28 +267,33 @@ export default function Home() {
 
           {/* 집에서 할 수 있는 일 */}
           <SubHeading>{symptoms.tipsHeading}</SubHeading>
-          <div className="grid gap-x-4 sm:grid-cols-2">
-            <VentPlay />
-            <BakeoutPlay />
-          </div>
-          <ul className="mt-5 space-y-3">
-            {symptoms.tips.map((t) => (
-              <li key={t.title} className="rounded-2xl bg-leaf-50 p-5">
-                <p className="flex items-center gap-2 text-lg font-bold text-leaf-700">
-                  <span aria-hidden="true" className="text-3xl">
-                    {tipIcons[t.title]}
-                  </span>
-                  {t.title}
-                </p>
-                <p className="mt-1 text-lg leading-8">{t.text}</p>
-                {t.title === "베이크아웃" && (
-                  <p className="mt-2 text-base text-leaf-900/70">
-                    <span className="font-bold">베이크아웃이란?</span> {symptoms.bakeoutTerm}
+          {/* 환기·공기청정기·베이크아웃을 탭으로 한 장씩 (환기·베이크아웃은 직접 해 보기 포함) */}
+          <StoryTabs
+            idPrefix="tips"
+            label="집에서 할 수 있는 일"
+            hint="하나씩 눌러서 살펴봐요"
+            tabs={symptoms.tips.map((t) => ({ top: tipIcons[t.title], main: t.title, icon: true }))}
+            panels={symptoms.tips.map((t) => (
+              <div key={t.title}>
+                <div className="rounded-2xl bg-leaf-50 p-5">
+                  <p className="flex items-center gap-2 text-lg font-bold text-leaf-700">
+                    <span aria-hidden="true" className="text-3xl">
+                      {tipIcons[t.title]}
+                    </span>
+                    {t.title}
                   </p>
-                )}
-              </li>
+                  <p className="mt-1 text-lg leading-8">{t.text}</p>
+                  {t.title === "베이크아웃" && (
+                    <p className="mt-2 text-base text-leaf-900/70">
+                      <span className="font-bold">베이크아웃이란?</span> {symptoms.bakeoutTerm}
+                    </p>
+                  )}
+                </div>
+                {t.title === "환기" && <VentPlay />}
+                {t.title === "베이크아웃" && <BakeoutPlay />}
+              </div>
             ))}
-          </ul>
+          />
           <Source id={symptoms.tipsSource} />
 
           {/* 병원 진료 안내 */}
@@ -299,12 +316,16 @@ export default function Home() {
           <p className="mt-4 text-lg leading-8">{nst.intro}</p>
           <NstScene />
 
-          {/* 3단계 제품 카드 (라벨 색은 실제 제품 용기 색: 주황·초록·파랑) */}
-          <ol className="mt-8 space-y-6">
-            {nst.steps.map((s) => {
+          {/* 3단계 제품 카드 — 탭으로 한 장씩 (라벨 색은 실제 제품 용기 색: 주황·초록·파랑) */}
+          <StoryTabs
+            idPrefix="nst"
+            label="NST공법 3단계"
+            hint="단계를 눌러서 하나씩 살펴봐요"
+            tabs={nst.steps.map((s) => ({ top: `${s.step}단계`, main: s.product.replace("NST-", ""), sub: s.role, tone: productTabTones[s.step - 1] }))}
+            panels={nst.steps.map((s) => {
               const tone = productTones[s.step - 1];
               return (
-                <li key={s.product} className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm ${tone.border}`}>
+                <div key={s.product} className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm ${tone.border}`}>
                   {/* 머리띠: 단계 + 제품 이름 + 하는 일 */}
                   <div className={`flex items-center gap-3 px-5 py-4 ${tone.band}`}>
                     <span
@@ -390,10 +411,10 @@ export default function Home() {
                     </a>
                     </ForAdults>
                   </div>
-                </li>
+                </div>
               );
             })}
-          </ol>
+          />
           <p className="mt-3 text-base text-leaf-900/70">{nst.stepsNote}</p>
           {/* 순서 맞추기 */}
           <OrderGame steps={nst.steps} />

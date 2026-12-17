@@ -6,28 +6,18 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { MascotSays } from "./illustrations";
+import { addFound, BAKE_MAX, BAKE_MIN, BAKE_READY, bakeoutShown, createStampStore, pickInOrder } from "./play-logic";
 
 const GAS = ["#e76f51", "#f4a261", "#b5838d"];
 
 // ── 도장 모음 (장 도장 ↔ 스티커판이 함께 쓰는 작은 저장소, 화면 메모리에만 있음) ──
 
-let stamps: string[] = [];
-const stampListeners = new Set<() => void>();
-export function addStamp(label: string) {
-  if (stamps.includes(label)) return;
-  stamps = [...stamps, label];
-  stampListeners.forEach((l) => l());
-}
-function subscribeStamps(cb: () => void) {
-  stampListeners.add(cb);
-  return () => {
-    stampListeners.delete(cb);
-  };
-}
+const stampStore = createStampStore();
+export const addStamp = stampStore.add;
 const NO_STAMPS: string[] = [];
 
 export function StickerBoard({ labels }: { labels: string[] }) {
-  const got = useSyncExternalStore(subscribeStamps, () => stamps, () => NO_STAMPS);
+  const got = useSyncExternalStore(stampStore.subscribe, stampStore.get, () => NO_STAMPS);
   const count = labels.filter((l) => got.includes(l)).length;
   const done = count === labels.length;
   return (
@@ -130,7 +120,7 @@ export function FindParticles() {
               key={i}
               type="button"
               disabled={on}
-              onClick={() => setFound((f) => [...f, i])}
+              onClick={() => setFound((f) => addFound(f, i))}
               aria-label={on ? `${h.where}의 알갱이, 찾았어요` : `${h.where}에 숨은 알갱이`}
               style={{ left: `${h.x}%`, top: `${h.y}%` }}
               className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-leaf-600"
@@ -180,13 +170,9 @@ export function OrderGame({ steps }: { steps: Step[] }) {
   const done = picked.length === steps.length;
 
   const pick = (s: Step) => {
-    if (picked.includes(s.step)) return;
-    if (s.step === picked.length + 1) {
-      setPicked((p) => [...p, s.step]);
-      setWrong(null);
-    } else {
-      setWrong(s.step);
-    }
+    const r = pickInOrder(picked, s.step);
+    setPicked(r.picked);
+    setWrong(r.wrong);
   };
   const expected = steps[picked.length];
   const say = done
@@ -271,9 +257,9 @@ const BAKE_DOTS = [
 export function BakeoutPlay() {
   const [temp, setTemp] = useState(20);
   const [vented, setVented] = useState(false);
-  const hot = temp >= 35;
+  const hot = temp >= BAKE_READY;
   // 온도가 오를수록 물질이 더 많이 나온다 (20℃: 2개 → 40℃: 9개)
-  const shown = Math.round(2 + ((temp - 20) / 20) * (BAKE_DOTS.length - 2));
+  const shown = bakeoutShown(temp, BAKE_DOTS.length);
   const say = vented
     ? "창문을 열어서 물질을 밖으로 내보냈어!"
     : hot
@@ -326,8 +312,8 @@ export function BakeoutPlay() {
         <span aria-hidden="true">❄️</span>
         <input
           type="range"
-          min={20}
-          max={40}
+          min={BAKE_MIN}
+          max={BAKE_MAX}
           step={1}
           value={temp}
           onChange={(e) => {

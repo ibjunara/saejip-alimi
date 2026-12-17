@@ -18,7 +18,7 @@ export function FlipCards({ terms }: { terms: { word: string; meaning: string }[
       <p className="font-story text-lg text-leaf-700">
         <span aria-hidden="true">🃏 </span>어려운 말 카드 — 눌러서 뒤집어 봐요!
       </p>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-2 gap-2 sm:gap-3">
         {terms.map((t) => {
           const on = flipped.includes(t.word);
           return (
@@ -28,17 +28,17 @@ export function FlipCards({ terms }: { terms: { word: string; meaning: string }[
                 onClick={() => toggle(t.word)}
                 aria-pressed={on}
                 aria-label={on ? `${t.word}: ${t.meaning}` : `${t.word} 카드, 눌러서 뜻 보기`}
-                className={`relative grid min-h-32 w-full transition-transform duration-500 transform-3d motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${on ? "rotate-y-180" : ""}`}
+                className={`relative grid min-h-36 w-full transition-transform duration-500 transform-3d motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${on ? "rotate-y-180" : ""}`}
               >
                 {/* 앞면 */}
                 <span className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-2xl border-2 border-sky-200 bg-white p-4 shadow-sm backface-hidden">
-                  <span className="font-story text-2xl text-leaf-700">{t.word}</span>
+                  <span className="font-story text-xl leading-7 text-leaf-700 sm:text-2xl">{t.word}</span>
                   <span className="mt-1 text-sm text-leaf-900/60">👆 눌러서 뜻 보기</span>
                 </span>
                 {/* 뒷면 */}
-                <span className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-2xl border-2 border-leaf-300 bg-leaf-50 p-4 text-center rotate-y-180 backface-hidden">
+                <span className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-2xl border-2 border-leaf-300 bg-leaf-50 p-3 text-center rotate-y-180 backface-hidden">
                   <span className="font-story text-base text-leaf-600">{t.word}</span>
-                  <span className="mt-1 text-lg leading-7">{t.meaning}</span>
+                  <span className="mt-1 text-base leading-6">{t.meaning}</span>
                 </span>
               </button>
             </li>
@@ -149,18 +149,18 @@ export function SymptomCards({ list, icons, tips }: { list: string[]; icons: str
   return (
     <>
       <p className="mt-3 text-base text-leaf-900/70">👆 카드를 눌러 보세요.</p>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+      <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
         {list.map((s, i) => (
           <li key={s}>
             <button
               type="button"
               onClick={() => setPicked(i)}
               aria-pressed={picked === i}
-              className={`flex min-h-20 w-full items-center gap-4 rounded-2xl border-2 p-5 text-left text-lg font-bold shadow-sm transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:flex-col sm:text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${
+              className={`flex min-h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 p-2 text-center text-base leading-6 font-bold shadow-sm transition-transform hover:-translate-y-0.5 motion-reduce:transition-none sm:p-5 sm:text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-leaf-600 ${
                 picked === i ? "border-leaf-500 bg-leaf-50" : "border-sky-200 bg-white"
               }`}
             >
-              <span aria-hidden="true" className={`text-5xl ${picked === i ? "anim-wiggle" : ""}`}>
+              <span aria-hidden="true" className={`text-4xl sm:text-5xl ${picked === i ? "anim-wiggle" : ""}`}>
                 {icons[i]}
               </span>
               {s}
