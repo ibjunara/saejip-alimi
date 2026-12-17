@@ -34,6 +34,10 @@ describe("금지 표현 검사", () => {
 
   it("시험 결과에는 시험 조건이 함께 있다", () => {
     expect(content.nst.testResult.condition).toContain("집 전체가 아니라");
+    // 제품별 시험 결과도 모두 조건이 함께 있어야 한다
+    for (const step of content.nst.steps) {
+      if ("test" in step && step.test) expect(step.test.condition).toContain("집 전체가 아니라");
+    }
   });
 
   it("이론·증상 글에는 출처가 붙어 있다", () => {

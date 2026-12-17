@@ -19,7 +19,12 @@ import { BakeoutScene, NstScene, TheoryScene, VentScene } from "./motion-scenes"
 const sectionIcons: Record<SectionId, string> = { home: "🏠", theory: "🔍", nst: "🌿", quiz: "🎯", contact: "📞" };
 const symptomIcons = ["👃", "🤕", "👀"];
 const tipIcons: Record<string, string> = { 환기: "🪟", 공기청정기: "💨", 베이크아웃: "🌡️" };
-const stepIcons = ["🪑", "🗄️", "🧱"];
+// NST 제품 카드 색 (실제 제품 라벨 색: S200 주황, F100 초록, S100 파랑)
+const productTones = [
+  { band: "bg-[#fde3cf]", border: "border-[#f4b183]", chip: "bg-[#fde3cf] text-[#8a4a1c]", dot: "bg-[#e07b39]" },
+  { band: "bg-leaf-100", border: "border-leaf-300", chip: "bg-leaf-100 text-leaf-900", dot: "bg-leaf-500" },
+  { band: "bg-sky-200", border: "border-sky-500/50", chip: "bg-sky-100 text-[#1f5566]", dot: "bg-sky-500" },
+];
 
 // 동화책의 장 이름과 캐릭터의 한마디 (장식용 안내 문구)
 const chapters: Partial<Record<SectionId, { label: string; say: string }>> = {
@@ -278,30 +283,101 @@ export default function Home() {
           <p className="mt-4 text-lg leading-8">{nst.intro}</p>
           <NstScene />
 
-          {/* 3단계 */}
-          <ol className="mt-6 space-y-3">
-            {nst.steps.map((s) => (
-              <li key={s.product} className="flex gap-4 rounded-2xl bg-white p-5 shadow-sm">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-leaf-600 text-lg font-extrabold text-white"
-                >
-                  {s.step}
-                </span>
-                <div className="flex-1">
-                  <p className="text-lg font-bold text-leaf-700">
-                    <span className="sr-only">{s.step}단계: </span>
-                    {s.product} <span className="font-medium text-leaf-900/70">· {s.where}</span>
-                  </p>
-                  <p className="mt-1 text-lg leading-8">{s.what}</p>
-                </div>
-                <span aria-hidden="true" className="self-center text-4xl">
-                  {stepIcons[s.step - 1]}
-                </span>
-              </li>
-            ))}
+          {/* 3단계 제품 카드 (라벨 색은 실제 제품 용기 색: 주황·초록·파랑) */}
+          <ol className="mt-8 space-y-6">
+            {nst.steps.map((s) => {
+              const tone = productTones[s.step - 1];
+              return (
+                <li key={s.product} className={`overflow-hidden rounded-3xl border-2 bg-white shadow-sm ${tone.border}`}>
+                  {/* 머리띠: 단계 + 제품 이름 + 하는 일 */}
+                  <div className={`flex items-center gap-3 px-5 py-4 ${tone.band}`}>
+                    <span
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white font-story text-xl text-leaf-900 shadow-sm"
+                    >
+                      {s.step}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-story text-base text-leaf-900/80">{s.step}단계</p>
+                      <h4 className="font-story text-2xl whitespace-nowrap text-leaf-900">{s.product}</h4>
+                    </div>
+                    <span className="rounded-full bg-white px-3 py-1 font-story text-base text-leaf-900 shadow-sm">{s.role}</span>
+                  </div>
+
+                  <div className="p-5">
+                    {/* 어디에, 어떻게 */}
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <p className="flex items-center gap-2 rounded-2xl bg-paper-50 px-4 py-3 text-base font-bold">
+                        <span aria-hidden="true" className="text-2xl">🏠</span>
+                        {s.where}
+                      </p>
+                      <p className="flex items-center gap-2 rounded-2xl bg-paper-50 px-4 py-3 text-base font-bold">
+                        <span aria-hidden="true" className="text-2xl">{s.step === 1 ? "🖌️" : "💦"}</span>
+                        {s.method}
+                      </p>
+                    </div>
+
+                    {/* 어떻게 작동하나요 */}
+                    <ul className="mt-4 space-y-2 text-lg leading-8">
+                      {s.how.map((h) => (
+                        <li key={h} className="flex gap-3">
+                          <span aria-hidden="true" className={`mt-3 h-2 w-2 shrink-0 rounded-full ${tone.dot}`} />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* 작동 순서 그림 요약 */}
+                    <ol aria-label={`${s.product} 작동 순서`} className="mt-4 flex flex-wrap items-center gap-1.5">
+                      {s.flow.map((f, i) => (
+                        <li key={f} className="flex items-center gap-1.5">
+                          <span className={`rounded-full px-3 py-1 font-story text-base ${tone.chip}`}>{f}</span>
+                          {i < s.flow.length - 1 && (
+                            <span aria-hidden="true" className="text-leaf-600">
+                              →
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+
+                    {/* 시공하는 곳 */}
+                    <p className="mt-5 font-story text-lg text-leaf-700">이런 곳에 시공해요</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {s.places.map((pl) => (
+                        <li key={pl} className="rounded-xl border-2 border-paper-200 bg-paper-50 px-3 py-1.5 text-base">
+                          <span aria-hidden="true">📍 </span>
+                          {pl}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* 시험 결과 (조건과 함께) */}
+                    {s.test && (
+                      <div className="mt-5 rounded-2xl bg-sky-50 p-4">
+                        <p className="font-story text-lg text-leaf-700">
+                          <span aria-hidden="true">🔬 </span>시험 결과
+                        </p>
+                        <p className="mt-1 text-base leading-7">{s.test.text}</p>
+                        <p className="mt-1 text-sm font-medium text-leaf-900/70">※ {s.test.condition}</p>
+                      </div>
+                    )}
+
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex min-h-11 items-center gap-1 font-bold text-leaf-700 underline underline-offset-4 hover:text-leaf-900"
+                    >
+                      {s.product} 자세히 보기 <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
           <p className="mt-3 text-base text-leaf-900/70">{nst.stepsNote}</p>
+          <Source id={nst.source} />
 
           {/* 시공 안내 */}
           <SubHeading>시공은 이렇게 해요</SubHeading>
@@ -313,14 +389,6 @@ export default function Home() {
               </li>
             ))}
           </ul>
-
-          {/* 시험 결과 (조건과 함께) */}
-          <SubHeading>시험 결과</SubHeading>
-          <div className="mt-4 rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-lg leading-8">{nst.testResult.text}</p>
-            <p className="mt-2 text-base font-medium text-leaf-900/70">※ {nst.testResult.condition}</p>
-          </div>
-          <Source id={nst.source} />
 
           {/* 이미 시공한 고객 안내 */}
           <div role="note" className="mt-8 rounded-2xl border-2 border-leaf-300 bg-leaf-50 p-5">

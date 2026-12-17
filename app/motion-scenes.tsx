@@ -275,76 +275,106 @@ export function NstScene() {
   return (
     <MotionScene
       title="움직이는 그림: NST공법 3단계"
-      label="NST-S200이 가구에 막을 만들고, NST-F100이 수납장 속 물질을 붙잡고, NST-S100이 빛을 받아 벽의 물질을 분해하는 움직이는 그림"
-      captions={nst.steps.map((s) => `${s.product}(${s.where}): ${s.what}`)}
+      label="1단계 NST-S200을 붓으로 가구에 발라 막을 만들고, 2단계 NST-F100을 수납장에 뿌려 물질을 붙잡고, 3단계 NST-S100이 빛을 받아 벽의 물질을 이산화탄소와 물로 바꾸는 움직이는 그림"
+      captions={nst.steps.map((s) => `${s.step}단계 ${s.product}(${s.role}): ${s.flow.join(" → ")}`)}
     >
       <rect x="0" y="0" width="320" height="200" fill="#f6efe0" />
       <rect x="0" y="160" width="320" height="40" fill="#d9b98a" />
 
-      {/* 1단계: 가구에 막 */}
+      {/* 1단계: 붓으로 발라 막을 만들어요 */}
       <g className="s-show1">
-        <text x="160" y="28" textAnchor="middle" className="font-story" fontSize="18" fill="#2a562c">
-          1단계 NST-S200
+        <text x="160" y="26" textAnchor="middle" className="font-story" fontSize="17" fill="#8a4a1c">
+          1단계 NST-S200 · 차단
         </text>
-        <rect x="100" y="80" width="120" height="80" rx="6" fill="#b98a5e" stroke="#7a5532" strokeWidth="3" />
-        <path d="M100 120 H220" stroke="#7a5532" strokeWidth="2.5" />
-        {/* 막 */}
-        <rect x="94" y="72" width="132" height="10" rx="5" fill="#5e9b4c" opacity="0.85" />
-        <text x="232" y="81" className="font-story" fontSize="12" fill="#2a562c">
-          막
-        </text>
-        {[120, 145, 170, 195].map((x, i) => (
+        <rect x="90" y="80" width="140" height="80" rx="6" fill="#b98a5e" stroke="#7a5532" strokeWidth="3" />
+        <path d="M90 120 H230" stroke="#7a5532" strokeWidth="2.5" />
+        {/* 점점 생기는 투명 막 */}
+        <rect className="s-coat" x="86" y="72" width="148" height="10" rx="5" fill="#f4a261" opacity="0.9" style={{ transformOrigin: "left center" }} />
+        {/* 붓 */}
+        <g className="s-brush">
+          <rect x="80" y="40" width="8" height="30" rx="3" fill="#8a6a4a" transform="rotate(-25 84 55)" />
+          <path d="M88 66 l10 6 -6 6 -10 -6 Z" fill="#f4a261" stroke="#8a4a1c" strokeWidth="1.5" />
+        </g>
+        {[110, 140, 170, 200].map((x, i) => (
           <g key={x} className="s-blocked" style={{ animationDelay: `${i * 0.5}s` }}>
             <circle cx={x} cy="100" r="5.5" fill={GAS[i % 3]} />
           </g>
         ))}
       </g>
 
-      {/* 2단계: 수납장 속 물질을 붙잡아요 */}
+      {/* 2단계: 닫힌 공간에 뿌려 물질을 붙잡아요 */}
       <g className="s-show2">
-        <text x="160" y="28" textAnchor="middle" className="font-story" fontSize="18" fill="#2a562c">
-          2단계 NST-F100
+        <text x="160" y="26" textAnchor="middle" className="font-story" fontSize="17" fill="#2a562c">
+          2단계 NST-F100 · 흡착·탈취
         </text>
-        <rect x="80" y="50" width="160" height="110" rx="6" fill="#fff8ec" stroke="#7a5532" strokeWidth="3" />
-        <path d="M80 105 H240" stroke="#7a5532" strokeWidth="3" />
-        {/* 붙잡는 판 */}
-        <rect x="200" y="58" width="30" height="40" rx="6" fill="#5e9b4c" />
-        <rect x="200" y="112" width="30" height="40" rx="6" fill="#5e9b4c" />
+        <rect x="100" y="46" width="160" height="114" rx="6" fill="#fff8ec" stroke="#7a5532" strokeWidth="3" />
+        <path d="M100 103 H260" stroke="#7a5532" strokeWidth="3" />
+        {/* 분무기 */}
+        <g>
+          <rect x="30" y="92" width="26" height="44" rx="6" fill="#5e9b4c" stroke="#2a562c" strokeWidth="2" />
+          <rect x="36" y="78" width="14" height="16" rx="3" fill="#457439" />
+          <path d="M50 82 h14" stroke="#2a562c" strokeWidth="4" strokeLinecap="round" />
+        </g>
+        <g className="s-spray" fill="#9eba79">
+          <circle cx="76" cy="80" r="2.5" />
+          <circle cx="86" cy="74" r="2" />
+          <circle cx="88" cy="86" r="2.5" />
+          <circle cx="98" cy="80" r="2" />
+        </g>
+        {/* 그물처럼 붙잡는 면 */}
+        <g stroke="#5e9b4c" strokeWidth="1.6" opacity="0.8">
+          {[214, 224, 234, 244].map((x) => (
+            <path key={x} d={`M${x} 52 V156`} />
+          ))}
+          {[62, 78, 94, 116, 132, 148].map((y) => (
+            <path key={y} d={`M208 ${y} H252`} />
+          ))}
+        </g>
         {[
-          [100, 75, 105, 0],
-          [140, 90, 70, -12],
-          [120, 130, 90, 0],
-          [160, 140, 50, -8],
+          [120, 70, 100, -4],
+          [150, 88, 70, -10],
+          [130, 130, 90, 0],
+          [170, 145, 55, -6],
         ].map(([x, y, dx, dy], i) => (
           <g key={i} className="s-absorb" style={{ ...absorb(dx, dy), animationDelay: `${i * 0.5}s` }}>
             <circle cx={x} cy={y} r="5.5" fill={GAS[i % 3]} />
           </g>
         ))}
+        {/* 솔(숲)향 */}
+        <g className="s-rise">
+          <text x="150" y="40" fontSize="14">🌲</text>
+        </g>
       </g>
 
-      {/* 3단계: 빛을 받아 벽의 물질을 분해해요 */}
+      {/* 3단계: 빛을 받아 물질을 이산화탄소와 물로 바꿔요 */}
       <g className="s-show3">
-        <text x="160" y="28" textAnchor="middle" className="font-story" fontSize="18" fill="#2a562c">
-          3단계 NST-S100
+        <text x="160" y="26" textAnchor="middle" className="font-story" fontSize="17" fill="#1f5566">
+          3단계 NST-S100 · 흡착·분해
         </text>
-        <circle cx="40" cy="60" r="18" fill="#ffd166" />
+        <circle cx="40" cy="62" r="18" fill="#ffd166" />
         <g className="s-ray" stroke="#ffd166" strokeWidth="4" strokeLinecap="round">
-          <path d="M64 70 L150 100" />
-          <path d="M60 84 L150 130" />
+          <path d="M64 70 L150 96" />
+          <path d="M60 86 L150 128" />
         </g>
-        <rect x="160" y="44" width="120" height="116" fill="#e0edd8" stroke="#5e9b4c" strokeWidth="3" />
-        <text x="220" y="152" textAnchor="middle" className="font-story" fontSize="12" fill="#2a562c">
+        <rect x="160" y="40" width="120" height="120" fill="#e3f1f4" stroke="#3e8fa6" strokeWidth="3" />
+        <text x="220" y="154" textAnchor="middle" className="font-story" fontSize="12" fill="#1f5566">
           벽
         </text>
         {[
-          [185, 80],
-          [215, 110],
-          [245, 75],
-          [200, 135],
-          [255, 125],
+          [185, 76],
+          [220, 106],
+          [250, 72],
+          [200, 132],
         ].map(([x, y], i) => (
-          <g key={i} className="s-shrink" style={{ animationDelay: `${i * 0.5}s` }}>
-            <circle cx={x} cy={y} r="5.5" fill={GAS[i % 3]} />
+          <g key={i}>
+            <g className="s-shrink" style={{ animationDelay: `${i * 0.6}s` }}>
+              <circle cx={x} cy={y} r="5.5" fill={GAS[i % 3]} />
+            </g>
+            <g className="s-rise" style={{ animationDelay: `${i * 0.6 + 1}s` }}>
+              <text x={x - 10} y={y} fontSize="10" className="font-story" fill="#3e8fa6">
+                {i % 2 === 0 ? "CO₂" : "H₂O"}
+              </text>
+            </g>
           </g>
         ))}
       </g>
